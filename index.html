@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}</style>
+<title>dapuraull</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#fdf3f8">
 </head>
 <body>
 <title>dapuraull</title>
@@ -370,5 +375,6 @@ $('save').onclick=()=>{const out=$('out');out.textContent='';cv.toBlob(async b=>
 sync();restore();document.fonts?.load('600 40px Inter').then(draw);document.fonts?.load('400 40px Inter').then(draw);document.fonts?.load('700 40px Inter').then(draw);
 </script>
 
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
