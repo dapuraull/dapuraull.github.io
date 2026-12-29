@@ -366,7 +366,11 @@ function list(){const L=$('list');L.textContent='';$('banner').textContent=S.ban
  if(S.mode==='post'){const b=el('button',{textContent:'+ Tambah balasan'});b.onclick=()=>addReply();L.append(b);reps().forEach(c=>L.append(rcard(c,list)))}
  if(showN()){const b=el('button',{textContent:'+ Tambah notifikasi'});b.onclick=()=>addNotif();L.append(b);(S.mode==='lock'?S.notifs:S.notifs.slice(0,1)).forEach(n=>L.append(ncard(n,list)))}if(grouped()){const b=el('button',{textContent:'+ Tambah anggota'});b.onclick=addMember;members().forEach(o=>L.append(mcard(o,list)));L.append(b)}
 if(S.mode==='chat'){const b=el('button',{textContent:'+ Kirim stiker'});b.onclick=()=>open_('Stiker',B=>B.append(stickerPicker()));L.append(b)}
-const kom=S.mode==='komen';$('add').hidden=!talk()&&!kom;$('add').textContent=kom?'+ Tambah komentar':'+ Tambah pesan';if(kom){S.comments.forEach(c=>L.append(ccard(c,list)));return}if(!talk())return;arr().forEach(m=>L.append(card(m,list)))}
+const kom=S.mode==='komen';$('add').hidden=!talk()&&!kom;$('add').textContent=kom?'+ Tambah komentar':'+ Tambah pesan';if(kom){S.comments.forEach(c=>L.append(ccard(c,list)));return}if(!talk())return;const nd=el('button',{textContent:'+ Tambah tanggal di paling atas'});nd.onclick=()=>addDate();L.append(nd);arr().forEach(m=>L.append(card(m,list)))}
+const addDate=(at=0)=>{const m={w:'note',t:'Today',j:''};arr().splice(at,0,m);list();update();return m};
+function noteCard(m,after,d){const q=el('select',{ariaLabel:'Pilih tanggal cepat'});q.add(new Option('Pilih cepat...',''));for(const v of ['Today','Yesterday','Hari ini','Kemarin','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])q.add(new Option(v,v));
+ const l=el('label',{textContent:'Tulisan tanggal / hari'}),i=el('input',{value:m.t,placeholder:'mis. 12 November 2026'});i.oninput=()=>{m.t=i.value;update()};q.onchange=()=>{if(q.value){m.t=i.value=q.value;update()}};l.append(i);
+ const c=el('label',{textContent:'Atau pilih dari kalender'}),k=el('input',{type:'date'});k.onchange=()=>{if(k.value){m.t=i.value=new Date(k.value+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});update()}};c.append(k);d.append(q,l,c)}
 function card(m,after){const d=el('div',{className:'msg'}),r=el('div',{className:'row'});
 const s=el('select',{ariaLabel:'Pengirim'});for(const [v,n] of [['them','Dia'],['me','Aku'],['note','Tanggal']])s.add(new Option(n,v));s.value=m.w;s.onchange=()=>{m.w=s.value;update();if(after===list)list();else editMsg(m)};
 const j=el('input',{value:m.j,ariaLabel:'Jam'});j.oninput=()=>{m.j=j.value;update()};
@@ -376,6 +380,11 @@ const x=el('button',{textContent:'Hapus'});x.onclick=()=>{arr().splice(arr().ind
 if(S.mode==='chat'&&room().group&&m.w==='them'){const l=el('label',{textContent:'Nama pengirim'}),i=el('input',{value:m.who||''});i.oninput=()=>{m.who=i.value;update()};l.append(i);d.append(l)}
  if(S.mode==='chat'&&m.w==='me'){const l=el('label',{textContent:'Centang'}),c=el('select');for(const [v,n] of [['sent','Centang 1 (terkirim)'],['got','Centang 2 abu (sampai)'],['read','Centang 2 biru (dibaca)']])c.add(new Option(n,v));c.value=m.tick||'read';c.onchange=()=>{m.tick=c.value;update()};l.append(c);d.append(l)}
  r.append(s,j,move('↑','Naikkan',-1),move('↓','Turunkan',1),x);if(S.mode==='dm'){const l=el('button',{textContent:m.story?'Batalkan balas story':'Jadikan balasan story'});l.onclick=()=>{m.story=!m.story;l.textContent=m.story?'Batalkan balas story':'Jadikan balasan story';update()};d.append(l)}d.append(r,t,fileInput(m.img?'Ganti foto di pesan':'Kirim foto (opsional)',false,a=>{m.img=a[0];update()}));
+const order=el('label',{textContent:'Urutan ke'}),o=el('select');arr().forEach((_,i)=>o.add(new Option(i+1,i)));o.value=arr().indexOf(m);o.onchange=()=>{arr().splice(arr().indexOf(m),1);arr().splice(+o.value,0,m);after();update()};order.append(o);
+const under=el('div',{className:'row',style:'flex-wrap:wrap'}),um=el('button',{textContent:'+ Pesan di bawahnya'}),ud=el('button',{textContent:'+ Tanggal di atasnya'});
+um.onclick=()=>{const n={w:m.w==='me'?'them':'me',t:'',j:m.j||S.clock};arr().splice(arr().indexOf(m)+1,0,n);list();update();if(after!==list)editMsg(n)};
+ud.onclick=()=>{const n=addDate(arr().indexOf(m));if(after!==list)editMsg(n)};under.append(um);if(m.w!=='note')under.append(ud);d.append(order,under);
+if(m.w==='note'){const x2=el('div',{className:'row'});x2.append(s,move('↑','Naikkan',-1),move('↓','Turunkan',1),x);d.textContent='';noteCard(m,after,d);d.append(x2,order,under);return d}
 if(m.stk){t.remove();d.lastElementChild.remove()}
 if(m.img&&!m.stk){const b=el('button',{textContent:'Hapus foto'});b.onclick=()=>{delete m.img;b.remove();update()};d.append(b)}return d}
 function sync(){document.querySelectorAll('[data-k]').forEach(i=>i.value=S[i.dataset.k]);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));fields();list();update()}
@@ -406,7 +415,8 @@ function roomCard(){const rm=room(),d=el('div',{className:'msg'});
 function newRoom(group){S.rooms.unshift({name:group?'grup baru':'kontak baru',sub:group?'naya, celine, You':'online',group,unread:'',msgs:[group?{w:'them',who:'naya',t:'halo semua',j:S.clock}:{w:'them',t:'halo',j:S.clock}]});S.room=0}
 function openRoom(i){S.room=i;S.rooms[i].unread='';S.mode='chat';$('sheet').hidden=true;document.body.style.paddingBottom='';sync()}
 const newButtons=B=>{for(const [t,g_] of [['+ Chat baru',false],['+ Grup baru',true]]){const b=el('button',{textContent:t});b.onclick=()=>{newRoom(g_);openRoom(0);open_('Atur room',B=>B.append(roomCard()))};B.append(b)}};
-function addButtons(B){if(S.mode==='chat'){const b=el('button',{textContent:'+ Kirim stiker'});b.onclick=()=>open_('Stiker',X=>X.append(stickerPicker()));B.append(b)}
+function addButtons(B){if(talk()){const b=el('button',{textContent:'+ Tanggal di paling atas'});b.onclick=()=>editMsg(addDate());B.append(b)}
+if(S.mode==='chat'){const b=el('button',{textContent:'+ Kirim stiker'});b.onclick=()=>open_('Stiker',X=>X.append(stickerPicker()));B.append(b)}
 if(grouped()){const b=el('button',{textContent:'+ Tambah anggota'});b.onclick=()=>{const c=addMember();open_('Anggota',X=>X.append(mcard(c,list)))};B.append(b)}
 if(S.mode==='post'){const b=el('button',{textContent:'+ Tambah balasan'});b.onclick=()=>editReply(addReply());B.append(b)}
 if(showN()){const b=el('button',{textContent:'+ Tambah notifikasi'});b.onclick=()=>editNotif(addNotif());B.append(b)}
